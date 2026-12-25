@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15181d"><title>Controle da TV</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:#15181d;color:#e8eaed;font:16px/1.4 system-ui,sans-serif}
+main{max-width:400px;margin:0 auto;padding:14px 18px 40px;display:grid;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:17px;margin:0;font-weight:600}
+button{font:inherit;color:inherit;background:#2b313a;border:0;border-radius:14px;min-height:52px;padding:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+button:active{background:#465060}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #7db4ff;outline-offset:2px}
+button:disabled{opacity:.5}
+.desl{background:#b3372c;padding:6px 18px;font-weight:600}
+.desl:active{background:#d4493c}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.setas{display:grid;grid-template-columns:repeat(3,76px);grid-template-rows:repeat(3,76px);justify-content:center;gap:6px;background:#1f242b;border-radius:50%;width:264px;height:264px;margin:0 auto;align-content:center}
+.setas button{font-size:22px;min-height:0;background:none}
+.setas button:active{background:#465060}
+.setas .ok{background:#e8eaed;color:#15181d;border-radius:50%;font-weight:700;font-size:20px}
+.setas .ok:active{background:#aeb6c1}
+.pilha{display:grid;background:#2b313a;border-radius:18px;text-align:center;overflow:hidden}
+.pilha button{border-radius:0;font-size:24px;min-height:62px}
+.pilha span{color:#aeb6c1;font-size:14px}
+.meio{display:grid;gap:10px;align-content:center}
+.num button{font-size:21px;font-weight:600}
+.cor{min-height:30px}
+#aviso{position:fixed;left:16px;right:16px;bottom:16px;max-width:400px;margin:auto;background:#fff;color:#15181d;padding:12px 16px;border-radius:12px}
+.cfg{background:#1f242b;border-radius:16px;padding:16px;display:grid;gap:12px}
+.cfg p{margin:0;color:#c5ccd6}
+label{display:grid;gap:6px}
+input{font:inherit;color:inherit;background:#15181d;border:1px solid #6b7686;border-radius:10px;padding:12px;width:100%}
+.pri{background:#e8eaed;color:#15181d;font-weight:600}
+.pri:active{background:#aeb6c1}
+summary{padding:12px 0;cursor:pointer}
+#todos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#todos button{font-size:14px;overflow-wrap:anywhere}
+</style></head><body><main>
+<header><h1 id="titulo">Controle da TV</h1><button class="desl" data-c="PowerOff">Desligar</button></header>
+
+<section class="cfg" id="cfg" hidden>
+  <p>Ligue a TV no mesmo Wi-Fi e informe o IP dela.</p>
+  <button id="procurar">Procurar a TV na rede</button>
+  <div id="achadas"></div>
+  <label>IP da TV<input id="ip" inputmode="decimal" placeholder="192.168.0.50" autocomplete="off"></label>
+  <label id="lpin" hidden>PIN mostrado na TV<input id="pin" inputmode="numeric" autocomplete="off"></label>
+  <button class="pri" id="parear">Parear</button>
+  <p id="msg" role="status"></p>
+</section>
+
+<div class="setas">
+  <i></i><button data-c="Up" data-r aria-label="Para cima">▲</button><i></i>
+  <button data-c="Left" data-r aria-label="Esquerda">◀</button><button class="ok" data-c="Confirm">OK</button><button data-c="Right" data-r aria-label="Direita">▶</button>
+  <i></i><button data-c="Down" data-r aria-label="Para baixo">▼</button><i></i>
+</div>
+<div class="g3"><button data-c="Return">Voltar</button><button data-c="Home">Home</button><button data-c="Options">Opções</button></div>
+<div class="g3">
+  <div class="pilha"><button data-c="VolumeUp" data-r aria-label="Aumentar volume">+</button><span>Volume</span><button data-c="VolumeDown" data-r aria-label="Diminuir volume">−</button></div>
+  <div class="meio"><button data-c="Mute">Mudo</button><button data-c="Input">Entrada</button><button data-c="Display">Info</button></div>
+  <div class="pilha"><button data-c="ChannelUp" data-r aria-label="Próximo canal">+</button><span>Canal</span><button data-c="ChannelDown" data-r aria-label="Canal anterior">−</button></div>
+</div>
+<div class="g3 num" id="num"></div>
+<div class="g4"><button data-c="Hdmi1">HDMI 1</button><button data-c="Hdmi2">HDMI 2</button><button data-c="Hdmi3">HDMI 3</button><button data-c="Hdmi4">HDMI 4</button></div>
+<div class="g4"><button class="cor" style="background:#c0392b" data-c="Red" aria-label="Vermelho"></button><button class="cor" style="background:#2e8b57" data-c="Green" aria-label="Verde"></button><button class="cor" style="background:#d9a900" data-c="Yellow" aria-label="Amarelo"></button><button class="cor" style="background:#2f6fc4" data-c="Blue" aria-label="Azul"></button></div>
+<div class="g3"><button data-c="Play">Play</button><button data-c="Pause">Pausa</button><button data-c="Stop">Parar</button></div>
+<details id="mais" hidden><summary>Todos os botões da TV</summary><div id="todos"></div></details>
+<button id="abrir">Configurar TV</button>
+</main><div id="aviso" role="alert" hidden></div>
+<script>
+var $=function(i){return document.getElementById(i)};
+['1','2','3','4','5','6','7','8','9','.','0','Enter'].forEach(function(n){
+  var b=document.createElement('button');b.textContent=n==='Enter'?'Ir':n;
+  b.dataset.c=n==='.'?'Dot':n==='Enter'?'Enter':'Num'+n;$('num').appendChild(b);
+});
+var relogio;
+function avisar(t){$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(relogio);relogio=setTimeout(function(){$('aviso').hidden=true},4000)}
+var espera={},proximo=0;
+function resposta(n,ok,d){var e=espera[n];delete espera[n];if(e)e[ok?0:1](d)}
+function api(rota,dados){
+  return new Promise(function(sim,nao){var n=++proximo;espera[n]=[sim,nao];Ponte.pedir(n,rota,JSON.stringify(dados||{}))});
+}
+var armado=0;
+async function apertar(c){
+  if(/power/i.test(c)&&Date.now()-armado>4000){armado=Date.now();avisar('Toque de novo para desligar. Depois, a TV só deve ligar pelo botão dela.');return false}
+  armado=0;
+  if(navigator.vibrate)navigator.vibrate(15);
+  try{await api('tecla',{c:c});$('aviso').hidden=true;return true}
+  catch(e){avisar(e.erro);if(e.tipo==='parear'||e.tipo==='ip'||e.tipo==='pin')$('cfg').hidden=false;return false}
+}
+var preso=null;
+document.addEventListener('pointerdown',async function(ev){
+  var b=ev.target.closest('[data-r]');if(!b||ev.button)return;
+  var eu=preso={};
+  if(!await apertar(b.dataset.c))return;
+  await new Promise(function(k){setTimeout(k,350)});
+  while(preso===eu){if(!await apertar(b.dataset.c))break;await new Promise(function(k){setTimeout(k,90)})}
+});
+['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,function(){preso=null})});
+document.addEventListener('visibilitychange',function(){preso=null});
+document.addEventListener('contextmenu',function(e){if(e.target.closest('[data-c]'))e.preventDefault()});
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-c]');if(!b)return;
+  if(b.hasAttribute('data-r')&&ev.detail!==0)return; // toque ja tratado; teclado cai aqui
+  apertar(b.dataset.c);
+});
+function mostrar(s,manter){
+  $('titulo').textContent=s.modelo||'Controle da TV';
+  if(s.ip)$('ip').value=s.ip;
+  if(!manter)$('cfg').hidden=s.pareado;
+  $('mais').hidden=!s.comandos.length;$('todos').textContent='';
+  s.comandos.forEach(function(c){var b=document.createElement('button');b.textContent=c;b.dataset.c=c;$('todos').appendChild(b)});
+}
+$('abrir').onclick=function(){$('cfg').hidden=!$('cfg').hidden;scrollTo(0,0)};
+$('procurar').onclick=async function(){
+  this.disabled=true;$('msg').textContent='Procurando…';$('achadas').textContent='';
+  try{
+    var l=(await api('procurar')).tvs;
+    $('msg').textContent=l.length?'':'Não achei. Veja o IP na TV, em Configurações > Rede, e digite aqui.';
+    if(l.length)$('ip').value=l[0].ip;
+    if(l.length>1)l.forEach(function(t){var b=document.createElement('button');b.textContent=t.nome+' · '+t.ip;b.style.width='100%';b.style.marginBottom='8px';b.onclick=function(){$('ip').value=t.ip};$('achadas').appendChild(b)});
+    if(l.length===1)$('msg').textContent='Achei: '+l[0].nome+'. Agora toque em Parear.';
+  }catch(e){$('msg').textContent=e.erro}
+  this.disabled=false;
+};
+$('parear').onclick=async function(){
+  this.disabled=true;$('msg').textContent='Olhe para a TV e confirme com o controle original, se ela pedir.';
+  try{mostrar(await api('parear',{ip:$('ip').value.trim(),pin:$('pin').value.trim()}));$('msg').textContent='';$('lpin').hidden=true;$('pin').value='';avisar('Pareado. Teste o volume.')}
+  catch(e){if(e.tipo==='pin')$('lpin').hidden=false;$('msg').textContent=e.erro}
+  this.disabled=false;
+};
+api('estado').then(function(s){mostrar(s)}).catch(function(e){avisar(e.erro)});
+</script></body></html>
